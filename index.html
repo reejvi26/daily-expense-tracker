@@ -1,176 +1,226 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Daily Expense Tracker</title>
-
-  <style>
-    body {
-      font-family: Arial, sans-serif;
-      background: #f0f4f8;
-      margin: 0;
-      padding: 20px;
-    }
-
-    .app {
-      max-width: 450px;
-      margin: auto;
-      background: white;
-      padding: 20px;
-      border-radius: 16px;
-      box-shadow: 0 4px 15px #0001;
-    }
-
-    h1 {
-      text-align: center;
-      color: #2563eb;
-      font-size: 26px;
-    }
-
-    p {
-      text-align: center;
-      color: #555;
-    }
-
-    input, button {
-      box-sizing: border-box;
-      width: 100%;
-      padding: 13px;
-      margin-top: 12px;
-      border-radius: 8px;
-      font-size: 16px;
-    }
-
-    input {
-      border: 1px solid #ccc;
-    }
-
-    button {
-      background: #2563eb;
-      color: white;
-      border: none;
-      font-weight: bold;
-    }
-
-    .total {
-      background: #dcfce7;
-      color: #166534;
-      padding: 15px;
-      border-radius: 10px;
-      text-align: center;
-      margin-top: 20px;
-      font-size: 20px;
-      font-weight: bold;
-    }
-
-    li {
-      background: #f1f5f9;
-      margin-top: 10px;
-      padding: 12px;
-      border-radius: 8px;
-      overflow-wrap: anywhere;
-    }
-
-    .delete {
-      background: #dc2626;
-      margin-top: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2563eb">
+<title>Daily Expense Tracker</title>
+<style>
+:root{--blue:#2563eb;--bg:#f0f4f8;--ink:#172033;--muted:#64748b;--green:#15803d;--red:#dc2626}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:var(--bg);margin:0;padding:16px;color:var(--ink)}
+.app{max-width:520px;margin:auto;background:#fff;padding:18px;border-radius:16px;box-shadow:0 4px 15px #0001}
+h1{text-align:center;color:var(--blue);font-size:25px;margin:8px 0}
+.subtitle{text-align:center;color:var(--muted);margin:0 0 18px}
+.tabs{display:flex;gap:8px;margin:16px 0}
+.tabs button{margin:0;background:#e8efff;color:#1e40af}
+.tabs button.active{background:var(--blue);color:#fff}
+input,select,button{width:100%;padding:12px;margin-top:10px;border-radius:8px;font-size:16px}
+input,select{border:1px solid #cbd5e1;background:#fff}
+button{background:var(--blue);color:white;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#475569}
+button.danger{background:var(--red)}
+button.small{width:auto;padding:8px 10px;font-size:14px;margin:6px 4px 0 0}
+.panel{display:none}.panel.active{display:block}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.card{padding:13px;border-radius:10px;background:#eff6ff;text-align:center}
+.card span{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}
+.card strong{font-size:19px;overflow-wrap:anywhere}
+.card.income{background:#dcfce7}.card.expense{background:#fee2e2}.card.balance{grid-column:1/-1;background:#e0e7ff}
+li{list-style:none;background:#f1f5f9;margin:10px 0;padding:12px;border-radius:9px;overflow-wrap:anywhere}
+ul{padding:0;margin:0}
+.itemhead{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.meta{font-size:13px;color:var(--muted);margin-top:5px}
+.actions{display:flex;flex-wrap:wrap}
+.note{font-size:13px;color:var(--muted);line-height:1.5;background:#f8fafc;padding:10px;border-radius:8px;margin-top:12px}
+h3{margin:20px 0 8px}
+.empty{color:var(--muted);text-align:center;padding:14px}
+hr{border:0;border-top:1px solid #e2e8f0;margin:18px 0}
+@media(max-width:360px){body{padding:8px}.app{padding:13px}.card strong{font-size:16px}}
+</style>
 </head>
-
 <body>
-  <div class="app">
-    <h1>💰 Daily Expense Tracker</h1>
-    <p>Track your daily spending easily!</p>
+<div class="app">
+<h1>💰 Daily Expense Tracker</h1>
+<p class="subtitle">Track your income and spending</p>
 
-    <input id="item" type="text" placeholder="What did you spend on?">
+<div class="cards">
+  <div class="card income"><span>Total Income</span><strong>৳<span id="incomeTotal">0.00</span></strong></div>
+  <div class="card expense"><span>Total Expense</span><strong>৳<span id="expenseTotal">0.00</span></strong></div>
+  <div class="card balance"><span>Current Balance</span><strong>৳<span id="balanceTotal">0.00</span></strong></div>
+</div>
 
-    <input id="amount" type="number" min="0.01" step="0.01"
-      placeholder="Amount (BDT)">
+<div class="tabs">
+<button id="tabExpense" class="active" onclick="showPanel('expense')">Expense</button>
+<button id="tabIncome" onclick="showPanel('income')">Income</button>
+<button id="tabReport" onclick="showPanel('report')">Monthly Report</button>
+</div>
 
-    <button onclick="addExpense()">Add Expense</button>
+<section id="expensePanel" class="panel active">
+<h3>Add Expense</h3>
+<input id="expenseItem" type="text" placeholder="What did you spend on?">
+<input id="expenseAmount" type="number" min="0.01" step="0.01" placeholder="Amount (BDT)">
+<select id="expenseCategory">
+<option value="General">General</option><option>Food</option><option>Transport</option><option>Shopping</option><option>Bills</option><option>Health</option><option>Education</option><option>Family</option><option>Other</option>
+</select>
+<input id="expenseDate" type="date">
+<button onclick="addRecord('expense')">Add Expense</button>
+<h3>Your Expenses</h3><ul id="expenseList"></ul>
+</section>
 
-    <div class="total">
-      Total: ৳<span id="total">0.00</span>
-    </div>
+<section id="incomePanel" class="panel">
+<h3>Add Income</h3>
+<input id="incomeItem" type="text" placeholder="Income source (e.g. Salary)">
+<input id="incomeAmount" type="number" min="0.01" step="0.01" placeholder="Amount (BDT)">
+<select id="incomeCategory"><option>Salary</option><option>Business</option><option>Freelance</option><option>Gift</option><option>Other</option></select>
+<input id="incomeDate" type="date">
+<button onclick="addRecord('income')">Add Income</button>
+<h3>Your Income</h3><ul id="incomeList"></ul>
+</section>
 
-    <h3>Your Expenses</h3>
-    <ul id="list"></ul>
-  </div>
+<section id="reportPanel" class="panel">
+<h3>Monthly Report</h3>
+<input id="reportMonth" type="month">
+<div class="cards">
+<div class="card income"><span>Income</span><strong>৳<span id="monthIncome">0.00</span></strong></div>
+<div class="card expense"><span>Expense</span><strong>৳<span id="monthExpense">0.00</span></strong></div>
+<div class="card balance"><span>Monthly Difference</span><strong>৳<span id="monthBalance">0.00</span></strong></div>
+</div>
+<p class="note">পুরোনো হিসাবগুলোতে তারিখ সংরক্ষিত ছিল না। সেগুলো মোট Expense-এ থাকবে, তবে নির্দিষ্ট মাসের রিপোর্টে দেখানো যাবে না।</p>
+</section>
 
-  <script>
-    let expenses = [];
+<hr>
+<h3>Data Backup</h3>
+<button class="secondary" onclick="exportBackup()">Download Backup</button>
+<label for="backupFile" class="note" style="display:block">আগের Backup ফেরত আনতে JSON ফাইল নির্বাচন করুন:</label>
+<input id="backupFile" type="file" accept=".json,application/json">
+<button class="secondary" onclick="importBackup()">Restore Backup</button>
+<p class="note">এই অ্যাপ আপনার ডেটা এই ব্রাউজারেই সংরক্ষণ করে। ব্রাউজারের ডেটা মুছে ফেললে হিসাব হারাতে পারেন। নিয়মিত Backup রাখুন।</p>
+</div>
 
-    try {
-      expenses = JSON.parse(
-        localStorage.getItem("expenses") || "[]"
-      );
-    } catch (error) {
-      expenses = [];
-    }
+<script>
+const EXPENSE_KEY = "expenses"; // Keep the original key so existing expenses are retained.
+const INCOME_KEY = "incomeRecords";
+let expenses = [];
+let incomes = [];
 
-    function saveExpenses() {
-      localStorage.setItem("expenses", JSON.stringify(expenses));
-    }
+function readArray(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (e) { return []; }
+}
+expenses = readArray(EXPENSE_KEY);
+incomes = readArray(INCOME_KEY);
 
-    function renderExpenses() {
-      const list = document.getElementById("list");
-      list.innerHTML = "";
+function money(n) { return (Number(n) || 0).toFixed(2); }
+function today() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+}
+document.getElementById("expenseDate").value = today();
+document.getElementById("incomeDate").value = today();
+document.getElementById("reportMonth").value = today().slice(0,7);
 
-      let total = 0;
+function saveAll() {
+  localStorage.setItem(EXPENSE_KEY, JSON.stringify(expenses));
+  localStorage.setItem(INCOME_KEY, JSON.stringify(incomes));
+}
+function showPanel(which) {
+  ["expense","income","report"].forEach(name => {
+    document.getElementById(name+"Panel").classList.toggle("active", name===which);
+    document.getElementById("tab"+name[0].toUpperCase()+name.slice(1)).classList.toggle("active", name===which);
+  });
+  if (which==="report") renderReport();
+}
+function addRecord(type) {
+  const itemEl = document.getElementById(type+"Item");
+  const amountEl = document.getElementById(type+"Amount");
+  const dateEl = document.getElementById(type+"Date");
+  const categoryEl = document.getElementById(type+"Category");
+  const item = itemEl.value.trim();
+  const amount = Number(amountEl.value);
+  if (!item || !Number.isFinite(amount) || amount <= 0) {
+    alert("Please enter a name and a valid amount.");
+    return;
+  }
+  const record = {item, amount, category:categoryEl.value, date:dateEl.value || today()};
+  if (type==="expense") expenses.push(record); else incomes.push(record);
+  saveAll();
+  itemEl.value=""; amountEl.value=""; dateEl.value=today();
+  renderAll();
+}
+function makeList(type, data) {
+  const ul = document.getElementById(type+"List");
+  ul.innerHTML="";
+  if (!data.length) { ul.innerHTML='<li class="empty">No records yet.</li>'; return; }
+  data.forEach((record,index) => {
+    const li=document.createElement("li");
+    const head=document.createElement("div"); head.className="itemhead";
+    const title=document.createElement("strong"); title.textContent=record.item || "Expense";
+    const amount=document.createElement("strong"); amount.textContent="৳"+money(record.amount);
+    head.append(title,amount); li.appendChild(head);
+    const meta=document.createElement("div"); meta.className="meta";
+    meta.textContent=(record.category || "General") + (record.date ? " • "+record.date : " • Older record (date not saved)");
+    li.appendChild(meta);
+    const actions=document.createElement("div"); actions.className="actions";
+    const edit=document.createElement("button"); edit.className="small secondary"; edit.textContent="Edit";
+    edit.onclick=()=>editRecord(type,index);
+    const del=document.createElement("button"); del.className="small danger"; del.textContent="Delete";
+    del.onclick=()=>{ if(confirm("Delete this record?")) { data.splice(index,1); saveAll(); renderAll(); } };
+    actions.append(edit,del); li.appendChild(actions); ul.appendChild(li);
+  });
+}
+function editRecord(type,index) {
+  const data=type==="expense"?expenses:incomes;
+  const r=data[index];
+  const item=prompt("Name:",r.item || "");
+  if(item===null) return;
+  const amountText=prompt("Amount (BDT):",String(r.amount));
+  if(amountText===null) return;
+  const amount=Number(amountText);
+  if(!item.trim() || !Number.isFinite(amount) || amount<=0) { alert("Invalid name or amount."); return; }
+  r.item=item.trim(); r.amount=amount;
+  saveAll(); renderAll();
+}
+function renderAll() {
+  makeList("expense",expenses); makeList("income",incomes);
+  const e=expenses.reduce((s,r)=>s+(Number(r.amount)||0),0);
+  const i=incomes.reduce((s,r)=>s+(Number(r.amount)||0),0);
+  document.getElementById("expenseTotal").textContent=money(e);
+  document.getElementById("incomeTotal").textContent=money(i);
+  document.getElementById("balanceTotal").textContent=money(i-e);
+  renderReport();
+}
+function renderReport() {
+  const month=document.getElementById("reportMonth").value;
+  const sum=(arr)=>arr.filter(r=>r.date && r.date.slice(0,7)===month).reduce((s,r)=>s+(Number(r.amount)||0),0);
+  const i=sum(incomes), e=sum(expenses);
+  document.getElementById("monthIncome").textContent=money(i);
+  document.getElementById("monthExpense").textContent=money(e);
+  document.getElementById("monthBalance").textContent=money(i-e);
+}
+document.getElementById("reportMonth").addEventListener("change",renderReport);
 
-      expenses.forEach(function(expense, index) {
-        total += expense.amount;
-
-        const li = document.createElement("li");
-        li.appendChild(
-          document.createTextNode(
-            expense.item + " — ৳" + expense.amount.toFixed(2)
-          )
-        );
-
-        const button = document.createElement("button");
-        button.textContent = "Delete";
-        button.className = "delete";
-
-        button.onclick = function() {
-          expenses.splice(index, 1);
-          saveExpenses();
-          renderExpenses();
-        };
-
-        li.appendChild(document.createElement("br"));
-        li.appendChild(button);
-        list.appendChild(li);
-      });
-
-      document.getElementById("total").textContent =
-        total.toFixed(2);
-    }
-
-    function addExpense() {
-      const itemInput = document.getElementById("item");
-      const amountInput = document.getElementById("amount");
-
-      const item = itemInput.value.trim();
-      const amount = Number(amountInput.value);
-
-      if (!item || !Number.isFinite(amount) || amount <= 0) {
-        alert("Please enter an expense name and a valid amount.");
-        return;
-      }
-
-      expenses.push({ item: item, amount: amount });
-      saveExpenses();
-
-      itemInput.value = "";
-      amountInput.value = "";
-
-      renderExpenses();
-    }
-
-    renderExpenses();
-  </script>
+function exportBackup() {
+  const payload={app:"Daily Expense Tracker",version:2,expenses,incomes,exportedAt:new Date().toISOString()};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download="daily-expense-tracker-backup.json"; a.click();
+  URL.revokeObjectURL(url);
+}
+async function importBackup() {
+  const file=document.getElementById("backupFile").files[0];
+  if(!file){alert("Please choose a backup JSON file first.");return;}
+  try{
+    const data=JSON.parse(await file.text());
+    if(!Array.isArray(data.expenses)||!Array.isArray(data.incomes)){throw new Error("Invalid backup");}
+    if(!confirm("Restore this backup? Current records will be replaced."))return;
+    expenses=data.expenses; incomes=data.incomes; saveAll(); renderAll();
+    alert("Backup restored.");
+  }catch(e){alert("Could not restore this file. Please choose a valid backup.");}
+}
+renderAll();
+</script>
 </body>
 </html>
